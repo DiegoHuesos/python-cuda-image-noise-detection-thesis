@@ -1,18 +1,18 @@
 # Design and Implementation of an Image Noise Detection System Using a Parallel Clustering Algorithm
 
-I developed this project for my 2024 Computer Engineering thesis at Instituto Tecnológico Autónomo de México (ITAM), advised by Dr. José Octavio Gutiérrez García. I studied how DBSCAN identifies noise in images and compared sequential, scikit-learn, and GPU-assisted implementations.
+I developed this project for my 2024 Computer Engineering thesis at Instituto Tecnológico Autónomo de México (ITAM), advised by Dr. José Octavio Gutiérrez García. I investigated whether moving DBSCAN’s distance and neighborhood calculations to a GPU could speed up clustering for image noise detection.
 
 [Read the thesis PDF (Spanish)](thesis/image-noise-detection-thesis.pdf)
 
-## Clustering example
+## Thesis summary
 
-![Scatter plot of DBSCAN clusters in the crater dataset](docs/figures/crater-clusters.png)
+DBSCAN groups points in dense regions and labels points outside those groups as noise. In the RGB image example, each pixel becomes a point described by its color and position. The implementation study compares a sequential DBSCAN implementation, a GPU-assisted implementation, and standard scikit-learn DBSCAN. A separate experiment supplies GPU-computed distances to scikit-learn.
 
-**Figure 2.6.** DBSCAN groups the crater dataset with `eps = 0.5` and `minPts = 4`. [Thesis, p. 27](thesis/image-noise-detection-thesis.pdf#page=41)
+The GPU accelerated pairwise distance calculations, but standard scikit-learn on the CPU was the fastest end-to-end DBSCAN implementation in the study. The thesis attributes much of that advantage to indexed neighbor search and optimized CPU code. [Thesis conclusions](thesis/image-noise-detection-thesis.pdf#page=129)
 
 ## Parallel neighborhood search
 
-The GPU evaluates point pairs in parallel. Each pair produces a Boolean neighborhood entry, and atomic additions accumulate the neighbor counts used to identify core points. In compact notation, with the distance threshold written as in the thesis:
+The CUDA kernel evaluates point pairs in parallel and records whether each pair falls within the neighborhood threshold. Atomic additions accumulate the neighbor counts used to identify core points. Cluster expansion then runs on the CPU. The neighborhood test, counts, and index sets can be written compactly as follows.
 
 $$
 A_{ij} = \mathbf{1}\{\lVert x_i-x_j\rVert_2 < \varepsilon\},
@@ -24,7 +24,9 @@ $$
 - **Equations 3.4–3.6** illustrate how Boolean entries are summed into neighbor counts. **Equation 3.7** shows the sets of neighbor indices used for cluster expansion. [Equations 3.4–3.6](thesis/image-noise-detection-thesis.pdf#page=66) · [Equation 3.7](thesis/image-noise-detection-thesis.pdf#page=67)
 - **Equation 3.8** shows the numeric distance matrix used in a separate scikit-learn experiment with precomputed distances. [Equation 3.8](thesis/image-noise-detection-thesis.pdf#page=75)
 
-## Benchmark inputs and results
+## Benchmark design and results
+
+I used synthetic two-dimensional datasets of increasing size to measure how runtime changes with the number of points. Figure 4.2 shows a subset of those inputs. Figure 5.2 compares the two custom implementations, while the thesis conclusions also consider the standard scikit-learn baseline.
 
 ![Scatter plots of the synthetic benchmark datasets from 35,000 to 40,000 points](docs/figures/synthetic-datasets.png)
 
@@ -32,7 +34,7 @@ $$
 
 ![Runtime comparison of sequential and parallel DBSCAN with polynomial trend lines](docs/figures/runtime-comparison.png)
 
-**Figure 5.2.** Measured runtimes for the sequential and parallel implementations across dataset sizes, with polynomial fits. These are the results reported in the thesis. [Thesis, p. 92](thesis/image-noise-detection-thesis.pdf#page=106)
+**Figure 5.2.** Measured runtimes for the custom sequential and GPU-assisted DBSCAN implementations across dataset sizes, with polynomial fits. [Thesis, p. 92](thesis/image-noise-detection-thesis.pdf#page=106)
 
 ## Research notebooks
 
