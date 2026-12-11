@@ -4,6 +4,16 @@ I developed this project for my 2024 Computer Engineering thesis at Instituto Te
 
 [Read the thesis PDF (Spanish)](thesis/image-noise-detection-thesis.pdf)
 
+## Figures from the thesis
+
+![Satellite image of a vessel alongside the DBSCAN output, with pixels labeled as outliers shown in black](docs/figures/dbscan-satellite-image.png)
+
+**Figure 2.10.** DBSCAN groups pixels using color and position. Black pixels in the processed image are labeled as outliers, including pixels in the vessel and scattered pixels in the surrounding water. The experiment used `eps=0.5` and `minPts=50`. The original satellite image is credited to New Silk Road BRICS in reference 24. [Thesis figure](thesis/image-noise-detection-thesis.pdf#page=51)
+
+![DBSCAN neighborhood diagram distinguishing core points, border points, and an outlier](docs/figures/dbscan-neighborhoods.png)
+
+**Figure 2.1.** A core point has enough neighbors within radius ε. A border point is reachable from a core point and has too few neighbors to be core itself. An outlier falls outside the clusters. [Thesis figure](thesis/image-noise-detection-thesis.pdf#page=30)
+
 ## Research notebooks
 
 | Notebook | What it covers |
