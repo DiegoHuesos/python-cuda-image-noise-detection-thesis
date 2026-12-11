@@ -4,15 +4,35 @@ I developed this project for my 2024 Computer Engineering thesis at Instituto Te
 
 [Read the thesis PDF (Spanish)](thesis/image-noise-detection-thesis.pdf)
 
-## Figures from the thesis
+## Clustering example
 
-![Satellite image of a vessel alongside the DBSCAN output, with pixels labeled as outliers shown in black](docs/figures/dbscan-satellite-image.png)
+![Scatter plot of DBSCAN clusters in the crater dataset](docs/figures/crater-clusters.png)
 
-**Figure 2.10.** DBSCAN groups pixels using color and position. Black pixels in the processed image are labeled as outliers, including pixels in the vessel and scattered pixels in the surrounding water. The experiment used `eps=0.5` and `minPts=50`. The original satellite image is credited to New Silk Road BRICS in reference 24. [Thesis figure](thesis/image-noise-detection-thesis.pdf#page=51)
+**Figure 2.6.** DBSCAN groups the crater dataset with `eps = 0.5` and `minPts = 4`. [Thesis, p. 27](thesis/image-noise-detection-thesis.pdf#page=41)
 
-![DBSCAN neighborhood diagram distinguishing core points, border points, and an outlier](docs/figures/dbscan-neighborhoods.png)
+## Parallel neighborhood search
 
-**Figure 2.1.** A core point has enough neighbors within radius ε. A border point is reachable from a core point and has too few neighbors to be core itself. An outlier falls outside the clusters. [Thesis figure](thesis/image-noise-detection-thesis.pdf#page=30)
+The GPU evaluates point pairs in parallel. Each pair produces a Boolean neighborhood entry, and atomic additions accumulate the neighbor counts used to identify core points. In compact notation, with the distance threshold written as in the thesis:
+
+$$
+A_{ij} = \mathbf{1}\{\lVert x_i-x_j\rVert_2 < \varepsilon\},
+\qquad c_i = \sum_j A_{ij},
+\qquad N_i = \{j : A_{ij}=1\}.
+$$
+
+- **Equations 3.1 and 3.3** show the Boolean neighborhood matrix and the distance test behind it. [Equation 3.1](thesis/image-noise-detection-thesis.pdf#page=60) · [Equation 3.3](thesis/image-noise-detection-thesis.pdf#page=65)
+- **Equations 3.4–3.6** illustrate how Boolean entries are summed into neighbor counts. **Equation 3.7** shows the sets of neighbor indices used for cluster expansion. [Equations 3.4–3.6](thesis/image-noise-detection-thesis.pdf#page=66) · [Equation 3.7](thesis/image-noise-detection-thesis.pdf#page=67)
+- **Equation 3.8** shows the numeric distance matrix used in a separate scikit-learn experiment with precomputed distances. [Equation 3.8](thesis/image-noise-detection-thesis.pdf#page=75)
+
+## Benchmark inputs and results
+
+![Scatter plots of the synthetic benchmark datasets from 35,000 to 40,000 points](docs/figures/synthetic-datasets.png)
+
+**Figure 4.2.** Synthetic datasets with 35,000 to 40,000 points used in the benchmark. [Thesis, p. 86](thesis/image-noise-detection-thesis.pdf#page=100)
+
+![Runtime comparison of sequential and parallel DBSCAN with polynomial trend lines](docs/figures/runtime-comparison.png)
+
+**Figure 5.2.** Measured runtimes for the sequential and parallel implementations across dataset sizes, with polynomial fits. These are the results reported in the thesis. [Thesis, p. 92](thesis/image-noise-detection-thesis.pdf#page=106)
 
 ## Research notebooks
 
