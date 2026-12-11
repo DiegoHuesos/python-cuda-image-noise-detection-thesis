@@ -2,7 +2,7 @@
 
 I developed this project for my 2024 Computer Engineering thesis at Instituto Tecnológico Autónomo de México (ITAM), advised by Dr. José Octavio Gutiérrez García. I investigated whether moving DBSCAN’s distance and neighborhood calculations to a GPU could speed up clustering for image noise detection.
 
-I defended the thesis on July 4, 2024, during my professional examination for the Bachelor in Computer Engineering degree. The examination committee consisted of Mtro. Rafael Gamboa, Dr. Edgar Francisco Román, and Dr. José Octavio Gutiérrez García.
+I defended the thesis on July 4, 2024, during my professional examination as part of the requirements for a bachelor’s degree in Computer Engineering. The examination committee consisted of Mtro. Rafael Gamboa, Dr. Edgar Francisco Román, and Dr. José Octavio Gutiérrez García.
 
 [Read the thesis PDF (Spanish)](thesis/image-noise-detection-thesis.pdf)
 
